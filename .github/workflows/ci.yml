@@ -1,0 +1,51 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/TourosEVacas.Testes/TourosEVacas.Testes.csproj -c Release --nologo -v q --filter "Category!=Pesado"
+
+      - name: "as 14 respostas ao primeiro palpite"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- classes
+
+      - name: "tres estrategias contra os 5040 segredos"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- estrategias
+
+      - name: "o pior caso otimo nas versoes pequenas"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- otimo
+
+      - name: "a formula e a partida jogada contra a arvore"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz
+
+  pesado:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "o otimo de 10 simbolos e 3 casas, uma vez so"
+        run: dotnet test testes/TourosEVacas.Testes/TourosEVacas.Testes.csproj -c Release --nologo -v q --filter "Category=Pesado"
